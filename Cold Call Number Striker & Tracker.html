@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Call Striker — Cold Call Tracker</title>
+
+    <!-- Full PWA & Mobile App Metadata -->
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CallStriker">
+    <meta name="description" content="Mobile-first cold calling number striker, one-tap dialer, and tracker.">
+
+    <!-- Inline SVG App Icon (Phone + Strike) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='%2310b981' fill-opacity='0.14' stroke='%2310b981' stroke-width='12'/%3E%3Cpath d='M358 318l-46-20c-10-4-22-1-29 8l-21 26c-38-19-69-50-88-88l26-21c9-7 12-19 8-29l-20-46c-5-12-18-18-30-15l-43 11c-12 3-20 14-20 27 0 128 104 232 232 232 13 0 24-8 27-20l11-43c3-12-3-25-15-30z' fill='%2310b981'/%3E%3Cline x1='112' y1='400' x2='400' y2='112' stroke='%23f8fafc' stroke-width='28' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="appleTouchIcon" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 pb-safe">
+
+    <!-- Top App Bar -->
+    <header class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <!-- Brand & Saved Indicator -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        <line x1="3" y1="21" x2="21" y2="3" stroke-width="2.2"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Call Striker</h1>
+                        <span id="savedIndicator" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition-opacity duration-300 opacity-90">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            Saved
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header Actions: Install App + Download App File -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="installAppBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 active:scale-[0.97] rounded-xl shadow-sm transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v12"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <rect x="4" y="17" width="16" height="4" rx="1"/>
+                    </svg>
+                    <span>Install App</span>
+                </button>
+
+                <button id="downloadAppBtn" type="button" title="Download index.html to host on Netlify Drop or GitHub Pages" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-[0.97] rounded-xl transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span class="hidden sm:inline">Download App File</span>
+                    <span class="sm:hidden">HTML</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl w-full mx-auto px-3.5 sm:px-6 pt-4 pb-16 flex-1 space-y-4">
+
+        <!-- Auto-Strike Quick Controls -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Auto-Strike on Copy -->
+            <label for="autoStrikeCopyToggle" class="flex items-center justify-between gap-3 cursor-pointer select-none bg-slate-900 border border-slate-800 px-4 py-3 rounded-2xl hover:border-emerald-500/40 transition">
+                <div>
+                    <div class="text-sm font-bold text-white">Auto-Strike on Copy</div>
+                    <div class="text-xs text-slate-400">Marks number called when copied</div>
+                </div>
+                <div class="relative inline-flex items-center shrink-0">
+                    <input type="checkbox" id="autoStrikeCopyToggle" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors"></div>
+                    <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                </div>
+            </label>
+
+            <!-- Auto-Strike on Call -->
+            <label for="autoStrikeCallToggle" class="flex items-center justify-between gap-3 cursor-pointer select-none bg-slate-900 border border-slate-800 px-4 py-3 rounded-2xl hover:border-sky-500/40 transition">
+                <div>
+                    <div class="text-sm font-bold text-white">Auto-Strike on Call</div>
+                    <div class="text-xs text-slate-400">Marks called when tapping Call</div>
+                </div>
+                <div class="relative inline-flex items-center shrink-0">
+                    <input type="checkbox" id="autoStrikeCallToggle" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-sky-500 transition-colors"></div>
+                    <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+                </div>
+            </label>
+        </section>
+
+        <!-- Bulk Paste Box Card -->
+        <section class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <label for="bulkInput" class="text-sm font-bold text-white">
+                    Paste Phone Numbers
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 cursor-pointer select-none">
+                    <input type="checkbox" id="skipDuplicatesCheckbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500 accent-emerald-500">
+                    <span>Skip duplicates</span>
+                </label>
+            </div>
+
+            <textarea
+                id="bulkInput"
+                rows="3"
+                placeholder="Paste numbers here (one per line, comma-separated, or from Excel/Sheets)..."
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm font-mono text-white placeholder:font-sans placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition resize-y"
+            ></textarea>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <p class="text-xs text-slate-400">Draft text is auto-saved if you switch apps.</p>
+                <button
+                    id="addNumbersBtn"
+                    type="button"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 text-sm font-extrabold rounded-xl shadow-sm transition cursor-pointer"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    <span>Add Numbers</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Sticky Stats & Filter Bar (Mobile-First Ergonomics) -->
+        <section class="sticky top-[61px] z-30 bg-slate-950/95 backdrop-blur-md pt-1 pb-2 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 border-b border-slate-800/80 space-y-2.5">
+            <!-- Compact High-Contrast Stats Row -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-slate-900 rounded-xl px-3 py-2 border border-slate-800 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total</span>
+                    <span id="statTotal" class="text-base sm:text-lg font-extrabold text-white font-mono">0</span>
+                </div>
+                <div class="bg-amber-500/10 rounded-xl px-3 py-2 border border-amber-500/30 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Left</span>
+                    <span id="statRemaining" class="text-base sm:text-lg font-extrabold text-amber-300 font-mono">0</span>
+                </div>
+                <div class="bg-emerald-500/10 rounded-xl px-3 py-2 border border-emerald-500/30 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Called</span>
+                    <span id="statCalled" class="text-base sm:text-lg font-extrabold text-emerald-400 font-mono">0</span>
+                </div>
+            </div>
+
+            <!-- Thin Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1" role="tablist">
+                <button type="button" data-filter="all" class="filter-tab py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-800 text-white shadow-xs">
+                    All <span id="tabCountAll" class="ml-1 text-xs opacity-75 font-mono">0</span>
+                </button>
+                <button type="button" data-filter="remaining" class="filter-tab py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white">
+                    Remaining <span id="tabCountRemaining" class="ml-1 text-xs opacity-75 font-mono">0</span>
+                </button>
+                <button type="button" data-filter="called" class="filter-tab py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-slate-400 hover:text-white">
+                    Called <span id="tabCountCalled" class="ml-1 text-xs opacity-75 font-mono">0</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Data Safety & Cleanup Toolbar -->
+        <section class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-200 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+                    <span>Export CSV</span>
+                </button>
+                <button id="backupJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-300 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+                    <span>Backup JSON</span>
+                </button>
+                <button id="restoreJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-sky-300 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl transition cursor-pointer">
+                    <span>Restore JSON</span>
+                </button>
+                <input type="file" id="restoreJsonInput" accept="application/json,.json" class="hidden">
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="clearCalledBtn" type="button" class="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+                    Clear Called
+                </button>
+                <button id="clearAllBtn" type="button" class="px-3 py-2 text-xs font-semibold text-rose-400 hover:text-rose-300 bg-slate-900 border border-rose-500/30 hover:bg-rose-500/10 rounded-xl transition disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+                    Clear All
+                </button>
+            </div>
+        </section>
+
+        <!-- Calling Queue Container -->
+        <section id="listContainer" class="space-y-3">
+            <!-- Rows rendered dynamically -->
+        </section>
+
+    </main>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4">
+        <div class="bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl max-w-sm w-full p-5 space-y-4">
+            <div>
+                <h3 id="modalTitle" class="text-base font-bold text-white">Confirm Action</h3>
+                <p id="modalMessage" class="text-sm text-slate-300 mt-1.5 leading-relaxed">Are you sure?</p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-1">
+                <button id="modalCancelBtn" type="button" class="px-4 py-2.5 text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-xl transition cursor-pointer">
+                    Cancel
+                </button>
+                <button id="modalConfirmBtn" type="button" class="px-4 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl transition cursor-pointer">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Install Guide Modal (Shown when not yet hosted on HTTPS / preview mode) -->
+    <div id="installGuideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-xs p-4">
+        <div class="bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl max-w-md w-full p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-white">Install Call Striker on Your Phone</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">So it never refreshes or loses your calling session</p>
+                </div>
+                <button id="closeInstallModalBtn" type="button" class="p-1.5 text-slate-400 hover:text-white rounded-lg bg-slate-800 cursor-pointer" aria-label="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <ol class="space-y-3 text-sm text-slate-200">
+                <li class="flex gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <span>Tap <strong>Download App File</strong> below to save <code class="text-emerald-300 font-mono text-xs">index.html</code>.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <span>Host it free on HTTPS in 10 seconds by dragging the folder with <code class="text-emerald-300 font-mono text-xs">index.html</code> into <strong>Netlify Drop</strong> (<span class="text-sky-400">app.netlify.com/drop</span>) or <strong>GitHub Pages</strong>.</span>
+                </li>
+                <li class="flex gap-3">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <span>Open that HTTPS link in <strong>Chrome (Android)</strong> or <strong>Safari (iPhone)</strong> and tap <strong>Install App</strong> (or <em>Share &rarr; Add to Home Screen</em>).</span>
+                </li>
+            </ol>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <button id="modalDownloadHtmlBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-extrabold text-slate-950 bg-emerald-400 hover:bg-emerald-300 rounded-xl transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span>Download index.html</span>
+                </button>
+                <button id="modalGotItBtn" type="button" class="px-4 py-3 text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-xl transition cursor-pointer">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 w-max max-w-[90vw]">
+        <div class="bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2">
+            <span id="toastText">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // --- Storage Keys ---
+            const STORAGE_KEY = 'cold_call_striker_data_v1';
+            const PREFS_KEY = 'cold_call_striker_prefs_v2';
+            const DRAFT_KEY = 'cold_call_striker_draft_v1';
+
+            // --- Application State (Starts completely empty, zero dummy data) ---
+            let state = {
+                numbers: [],        // { id, number, called, note }
+                filter: 'all',      // 'all' | 'remaining' | 'called'
+                autoStrikeCopy: true,
+                autoStrikeCall: true,
+                skipDuplicates: true
+            };
+
+            let deferredInstallPrompt = null;
+            let pendingConfirmAction = null;
+            let toastTimeout = null;
+            let savedTimeout = null;
+
+            // --- DOM Elements ---
+            const bulkInput = document.getElementById('bulkInput');
+            const addNumbersBtn = document.getElementById('addNumbersBtn');
+            const skipDuplicatesCheckbox = document.getElementById('skipDuplicatesCheckbox');
+            const autoStrikeCopyToggle = document.getElementById('autoStrikeCopyToggle');
+            const autoStrikeCallToggle = document.getElementById('autoStrikeCallToggle');
+
+            const installAppBtn = document.getElementById('installAppBtn');
+            const downloadAppBtn = document.getElementById('downloadAppBtn');
+            const savedIndicator = document.getElementById('savedIndicator');
+
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const backupJsonBtn = document.getElementById('backupJsonBtn');
+            const restoreJsonBtn = document.getElementById('restoreJsonBtn');
+            const restoreJsonInput = document.getElementById('restoreJsonInput');
+            const clearCalledBtn = document.getElementById('clearCalledBtn');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const listContainer = document.getElementById('listContainer');
+
+            const statTotal = document.getElementById('statTotal');
+            const statRemaining = document.getElementById('statRemaining');
+            const statCalled = document.getElementById('statCalled');
+            const progressBar = document.getElementById('progressBar');
+
+            const tabCountAll = document.getElementById('tabCountAll');
+            const tabCountRemaining = document.getElementById('tabCountRemaining');
+            const tabCountCalled = document.getElementById('tabCountCalled');
+            const filterTabs = document.querySelectorAll('.filter-tab');
+
+            const confirmModal = document.getElementById('confirmModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            const modalCancelBtn = document.getElementById('modalCancelBtn');
+            const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+            const installGuideModal = document.getElementById('installGuideModal');
+            const closeInstallModalBtn = document.getElementById('closeInstallModalBtn');
+            const modalGotItBtn = document.getElementById('modalGotItBtn');
+            const modalDownloadHtmlBtn = document.getElementById('modalDownloadHtmlBtn');
+
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+
+            // =========================================================================
+            // 1. DYNAMIC PWA MANIFEST & HIGH-RES CANVAS PNG ICONS (192x192 & 512x512)
+            // =========================================================================
+            function generatePngIconDataUrl(size) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return '';
+
+                    // Rounded background (#0f172a)
+                    const radius = size * 0.22;
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.moveTo(radius, 0);
+                    ctx.lineTo(size - radius, 0);
+                    ctx.quadraticCurveTo(size, 0, size, radius);
+                    ctx.lineTo(size, size - radius);
+                    ctx.quadraticCurveTo(size, size, size - radius, size);
+                    ctx.lineTo(radius, size);
+                    ctx.quadraticCurveTo(0, size, 0, size - radius);
+                    ctx.lineTo(0, radius);
+                    ctx.quadraticCurveTo(0, 0, radius, 0);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Inner emerald glow frame
+                    const pad = size * 0.08;
+                    const innerR = size * 0.16;
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = Math.max(4, size * 0.025);
+                    ctx.beginPath();
+                    ctx.roundRect ? ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, innerR) : ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Phone icon (crisp geometric handset)
+                    ctx.save();
+                    ctx.translate(size * 0.5, size * 0.5);
+                    ctx.fillStyle = '#10b981';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size * 0.24, Math.PI * 0.15, Math.PI * 0.85, false);
+                    ctx.lineWidth = size * 0.11;
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineCap = 'round';
+                    ctx.rotate(Math.PI * 0.75);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, size * 0.2, -Math.PI * 0.35, Math.PI * 0.35);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Crisp diagonal strike line
+                    ctx.strokeStyle = '#f8fafc';
+                    ctx.lineWidth = size * 0.065;
+                    ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(size * 0.24, size * 0.76);
+                    ctx.lineTo(size * 0.76, size * 0.24);
+                    ctx.stroke();
+
+                    return canvas.toDataURL('image/png');
+                } catch (err) {
+                    console.error('Icon generation error:', err);
+                    return '';
+                }
+            }
+
+            function attachDynamicPwaManifest() {
+                try {
+                    const icon192 = generatePngIconDataUrl(192);
+                    const icon512 = generatePngIconDataUrl(512);
+
+                    const appleTouchIcon = document.getElementById('appleTouchIcon');
+                    if (appleTouchIcon && icon192) {
+                        appleTouchIcon.href = icon192;
+                    }
+
+                    const manifest = {
+                        name: 'Call Striker',
+                        short_name: 'CallStriker',
+                        description: 'Mobile-first cold call number striker and tracker',
+                        start_url: './',
+                        scope: './',
+                        display: 'standalone',
+                        orientation: 'portrait',
+                        background_color: '#0f172a',
+                        theme_color: '#0f172a',
+                        icons: [
+                            {
+                                src: icon192,
+                                sizes: '192x192',
+                                type: 'image/png',
+                                purpose: 'any maskable'
+                            },
+                            {
+                                src: icon512,
+                                sizes: '512x512',
+                                type: 'image/png',
+                                purpose: 'any maskable'
+                            }
+                        ]
+                    };
+
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    const manifestUrl = URL.createObjectURL(blob);
+
+                    let link = document.querySelector('link[rel="manifest"]');
+                    if (!link) {
+                        link = document.createElement('link');
+                        link.rel = 'manifest';
+                        document.head.appendChild(link);
+                    }
+                    link.href = manifestUrl;
+                } catch (err) {
+                    console.error('Manifest attachment failed:', err);
+                }
+            }
+
+            // Listen for native Android/Chrome PWA install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                installAppBtn.classList.add('ring-2', 'ring-emerald-300/60');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                showToast('Call Striker installed on your device!');
+            });
+
+            async function handleInstallClick() {
+                if (deferredInstallPrompt) {
+                    try {
+                        deferredInstallPrompt.prompt();
+                        const choice = await deferredInstallPrompt.userChoice;
+                        if (choice && choice.outcome === 'accepted') {
+                            showToast('Installing Call Striker...');
+                        }
+                        deferredInstallPrompt = null;
+                    } catch (err) {
+                        openInstallGuideModal();
+                    }
+                } else {
+                    openInstallGuideModal();
+                }
+            }
+
+            function openInstallGuideModal() {
+                installGuideModal.classList.remove('hidden');
+                installGuideModal.classList.add('flex');
+            }
+
+            function closeInstallGuideModal() {
+                installGuideModal.classList.add('hidden');
+                installGuideModal.classList.remove('flex');
+            }
+
+            // One-tap Download Complete HTML as index.html
+            function downloadAppHtmlFile() {
+                try {
+                    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'index.html';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Downloaded index.html');
+                } catch (err) {
+                    console.error('Download failed:', err);
+                    showToast('Could not download file.');
+                }
+            }
+
+            // =========================================================================
+            // 2. BULLETPROOF LOCALSTORAGE PERSISTENCE & SAVED INDICATOR
+            // =========================================================================
+            function flashSavedIndicator() {
+                if (!savedIndicator) return;
+                savedIndicator.classList.remove('opacity-60');
+                savedIndicator.classList.add('opacity-100');
+                if (savedTimeout) clearTimeout(savedTimeout);
+                savedTimeout = setTimeout(() => {
+                    savedIndicator.classList.remove('opacity-100');
+                    savedIndicator.classList.add('opacity-60');
+                }, 1400);
+            }
+
+            function loadState() {
+                try {
+                    const savedNumbers = localStorage.getItem(STORAGE_KEY);
+                    if (savedNumbers) {
+                        const parsed = JSON.parse(savedNumbers);
+                        if (Array.isArray(parsed)) {
+                            state.numbers = parsed;
+                        }
+                    }
+
+                    const savedPrefs = localStorage.getItem(PREFS_KEY);
+                    if (savedPrefs) {
+                        const prefs = JSON.parse(savedPrefs);
+                        if (typeof prefs.autoStrikeCopy === 'boolean') state.autoStrikeCopy = prefs.autoStrikeCopy;
+                        if (typeof prefs.autoStrikeCall === 'boolean') state.autoStrikeCall = prefs.autoStrikeCall;
+                        if (typeof prefs.skipDuplicates === 'boolean') state.skipDuplicates = prefs.skipDuplicates;
+                        if (typeof prefs.filter === 'string') state.filter = prefs.filter;
+                    }
+
+                    const savedDraft = localStorage.getItem(DRAFT_KEY);
+                    if (typeof savedDraft === 'string' && savedDraft.length > 0) {
+                        bulkInput.value = savedDraft;
+                    }
+                } catch (err) {
+                    console.error('Failed to load state:', err);
+                }
+
+                autoStrikeCopyToggle.checked = state.autoStrikeCopy;
+                autoStrikeCallToggle.checked = state.autoStrikeCall;
+                skipDuplicatesCheckbox.checked = state.skipDuplicates;
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.numbers));
+                    localStorage.setItem(PREFS_KEY, JSON.stringify({
+                        autoStrikeCopy: state.autoStrikeCopy,
+                        autoStrikeCall: state.autoStrikeCall,
+                        skipDuplicates: state.skipDuplicates,
+                        filter: state.filter
+                    }));
+                    flashSavedIndicator();
+                } catch (err) {
+                    console.error('Failed to save state:', err);
+                }
+            }
+
+            function saveDraft() {
+                try {
+                    localStorage.setItem(DRAFT_KEY, bulkInput.value);
+                    flashSavedIndicator();
+                } catch (err) {
+                    console.error('Failed to save draft:', err);
+                }
+            }
+
+            // =========================================================================
+            // 3. UTILITIES (CLIPBOARD, TOAST, MODAL, CSV, JSON BACKUP/RESTORE)
+            // =========================================================================
+            function generateId() {
+                return 'num_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function normalizeForDuplicateCheck(numStr) {
+                return numStr.replace(/[\s\-().]/g, '').toLowerCase();
+            }
+
+            function formatTelHref(numStr) {
+                const cleaned = numStr.replace(/[^\d+]/g, '');
+                return 'tel:' + cleaned;
+            }
+
+            function showToast(message) {
+                toastText.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                }, 2200);
+            }
+
+            function copyToClipboard(text) {
+                try {
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = text;
+                    tempInput.setAttribute('readonly', '');
+                    tempInput.style.position = 'fixed';
+                    tempInput.style.top = '-9999px';
+                    tempInput.style.left = '-9999px';
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    tempInput.setSelectionRange(0, tempInput.value.length);
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                    if (successful) return true;
+                } catch (err) {
+                    console.error('execCommand copy failed:', err);
+                }
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                    return true;
+                }
+                return false;
+            }
+
+            function openModal(title, message, onConfirm) {
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                pendingConfirmAction = onConfirm;
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
+            }
+
+            function closeModal() {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+                pendingConfirmAction = null;
+            }
+
+            function exportCSV() {
+                if (state.numbers.length === 0) {
+                    showToast('No numbers to export.');
+                    return;
+                }
+                const escapeCsv = (val) => {
+                    const str = String(val ?? '');
+                    return /[",\n\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+                };
+                const rows = [['Number', 'Status', 'Note']];
+                state.numbers.forEach(item => {
+                    rows.push([
+                        escapeCsv(item.number),
+                        escapeCsv(item.called ? 'Called' : 'Remaining'),
+                        escapeCsv(item.note)
+                    ]);
+                });
+                const csvContent = rows.map(r => r.join(',')).join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `cold-calls-${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('CSV exported');
+            }
+
+            function backupJSON() {
+                if (state.numbers.length === 0) {
+                    showToast('No numbers to back up.');
+                    return;
+                }
+                const payload = {
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    numbers: state.numbers
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `call-striker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('JSON backup saved');
+            }
+
+            function handleRestoreJSON(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.numbers) ? parsed.numbers : null);
+                        if (!list) {
+                            showToast('Invalid backup file format.');
+                            return;
+                        }
+                        const sanitized = list
+                            .filter(item => item && typeof item.number === 'string' && item.number.trim().length > 0)
+                            .map(item => ({
+                                id: item.id || generateId(),
+                                number: item.number.trim(),
+                                called: Boolean(item.called),
+                                note: typeof item.note === 'string' ? item.note : ''
+                            }));
+
+                        state.numbers = sanitized;
+                        saveState();
+                        render();
+                        showToast(`Restored ${sanitized.length} number${sanitized.length !== 1 ? 's' : ''}`);
+                    } catch (err) {
+                        showToast('Could not read JSON backup.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            // =========================================================================
+            // 4. BULK ADD & RENDERING
+            // =========================================================================
+            function handleAddNumbers() {
+                const raw = bulkInput.value;
+                if (!raw || !raw.trim()) {
+                    showToast('Paste at least one phone number first.');
+                    bulkInput.focus();
+                    return;
+                }
+
+                const tokens = raw
+                    .split(/[\n\r,;\t]+/)
+                    .map(item => item.trim())
+                    .filter(item => item.length > 0);
+
+                if (tokens.length === 0) {
+                    showToast('No valid numbers found.');
+                    return;
+                }
+
+                const existingSet = new Set(
+                    state.numbers.map(item => normalizeForDuplicateCheck(item.number))
+                );
+
+                let addedCount = 0;
+                let skippedCount = 0;
+
+                tokens.forEach(token => {
+                    const norm = normalizeForDuplicateCheck(token);
+                    if (state.skipDuplicates && existingSet.has(norm)) {
+                        skippedCount++;
+                        return;
+                    }
+                    existingSet.add(norm);
+                    state.numbers.push({
+                        id: generateId(),
+                        number: token,
+                        called: false,
+                        note: ''
+                    });
+                    addedCount++;
+                });
+
+                bulkInput.value = '';
+                saveDraft();
+                saveState();
+                render();
+
+                if (addedCount > 0 && skippedCount > 0) {
+                    showToast(`Added ${addedCount} (${skippedCount} duplicate${skippedCount > 1 ? 's' : ''} skipped)`);
+                } else if (addedCount > 0) {
+                    showToast(`Added ${addedCount} number${addedCount > 1 ? 's' : ''}`);
+                } else {
+                    showToast(`All ${skippedCount} already in list`);
+                }
+            }
+
+            function updateStats() {
+                const total = state.numbers.length;
+                const called = state.numbers.filter(n => n.called).length;
+                const remaining = total - called;
+                const pct = total === 0 ? 0 : Math.round((called / total) * 100);
+
+                statTotal.textContent = total;
+                statRemaining.textContent = remaining;
+                statCalled.textContent = called;
+                progressBar.style.width = `${pct}%`;
+
+                tabCountAll.textContent = total;
+                tabCountRemaining.textContent = remaining;
+                tabCountCalled.textContent = called;
+
+                exportCsvBtn.disabled = total === 0;
+                backupJsonBtn.disabled = total === 0;
+                clearAllBtn.disabled = total === 0;
+                clearCalledBtn.disabled = called === 0;
+            }
+
+            function updateFilterTabsUI() {
+                filterTabs.forEach(tab => {
+                    const isActive = tab.dataset.filter === state.filter;
+                    if (isActive) {
+                        tab.classList.add('bg-slate-800', 'text-white', 'shadow-xs');
+                        tab.classList.remove('text-slate-400', 'hover:text-white');
+                    } else {
+                        tab.classList.remove('bg-slate-800', 'text-white', 'shadow-xs');
+                        tab.classList.add('text-slate-400', 'hover:text-white');
+                    }
+                });
+            }
+
+            function createRowElement(item, originalIndex) {
+                const row = document.createElement('div');
+                row.dataset.id = item.id;
+                row.className = [
+                    'rounded-2xl border p-3.5 sm:p-4 transition-all duration-150 space-y-3',
+                    item.called
+                        ? 'bg-slate-900/50 border-slate-800/80 opacity-60'
+                        : 'bg-slate-900 border-slate-800 hover:border-emerald-500/40 shadow-sm'
+                ].join(' ');
+
+                // Top Row: Index + Inline Editable Phone Number + Strike/Undo Toggle
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center gap-2.5';
+
+                const indexBadge = document.createElement('span');
+                indexBadge.className = 'text-xs font-mono font-bold text-slate-500 w-7 shrink-0 select-none';
+                indexBadge.textContent = `#${originalIndex + 1}`;
+
+                const numberInput = document.createElement('input');
+                numberInput.type = 'text';
+                numberInput.value = item.number;
+                numberInput.setAttribute('aria-label', `Phone number ${originalIndex + 1}`);
+                numberInput.className = [
+                    'flex-1 min-w-0 bg-transparent font-mono text-lg sm:text-xl font-bold tracking-tight rounded-lg px-2 py-1 -ml-2 transition',
+                    'focus:outline-none focus:bg-slate-950 focus:ring-2 focus:ring-emerald-500',
+                    item.called
+                        ? 'line-through decoration-2 decoration-emerald-400 text-slate-400'
+                        : 'text-white'
+                ].join(' ');
+
+                numberInput.addEventListener('change', (e) => {
+                    const updated = e.target.value.trim();
+                    if (updated) {
+                        item.number = updated;
+                        saveState();
+                        const callLink = row.querySelector('.call-link');
+                        if (callLink) callLink.href = formatTelHref(updated);
+                    } else {
+                        e.target.value = item.number;
+                    }
+                });
+
+                numberInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') e.target.blur();
+                });
+
+                // Manual Strike / Undo Button
+                const strikeBtn = document.createElement('button');
+                strikeBtn.type = 'button';
+                strikeBtn.className = [
+                    'shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border active:scale-[0.96] transition cursor-pointer',
+                    item.called
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+                        : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                ].join(' ');
+                strikeBtn.innerHTML = item.called
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span>Undo</span>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Strike</span>`;
+
+                strikeBtn.addEventListener('click', () => {
+                    item.called = !item.called;
+                    saveState();
+                    render();
+                });
+
+                topRow.appendChild(indexBadge);
+                topRow.appendChild(numberInput);
+                topRow.appendChild(strikeBtn);
+
+                // Middle Row: Large Thumb-Friendly Copy & Call Buttons
+                const actionGrid = document.createElement('div');
+                actionGrid.className = 'grid grid-cols-2 gap-2.5';
+
+                // Copy Button
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-[0.97] transition cursor-pointer shadow-sm';
+                copyBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span class="copy-label">Copy</span>
+                `;
+
+                copyBtn.addEventListener('click', () => {
+                    copyToClipboard(item.number);
+                    const labelEl = copyBtn.querySelector('.copy-label');
+                    if (labelEl) labelEl.textContent = 'Copied!';
+                    copyBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+                    copyBtn.classList.add('bg-white', 'text-slate-950');
+
+                    if (state.autoStrikeCopy && !item.called) {
+                        item.called = true;
+                        saveState();
+                        setTimeout(() => render(), 360);
+                    } else {
+                        saveState();
+                        setTimeout(() => {
+                            if (labelEl) labelEl.textContent = 'Copy';
+                            copyBtn.classList.remove('bg-white');
+                            copyBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+                        }, 1000);
+                    }
+                });
+
+                // Call Button (tel: link)
+                const callBtn = document.createElement('a');
+                callBtn.href = formatTelHref(item.number);
+                callBtn.className = 'call-link inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950 active:scale-[0.97] transition shadow-sm';
+                callBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                    <span>Call</span>
+                `;
+
+                callBtn.addEventListener('click', () => {
+                    if (state.autoStrikeCall && !item.called) {
+                        item.called = true;
+                        saveState();
+                        // Render immediately so it's already struck when returning from dialer
+                        setTimeout(() => render(), 150);
+                    }
+                });
+
+                actionGrid.appendChild(copyBtn);
+                actionGrid.appendChild(callBtn);
+
+                // Bottom Row: Inline Quick Note Input
+                const noteInput = document.createElement('input');
+                noteInput.type = 'text';
+                noteInput.value = item.note || '';
+                noteInput.placeholder = 'Quick note (e.g. callback 4pm, voicemail, interested)...';
+                noteInput.setAttribute('aria-label', 'Call note');
+                noteInput.className = 'w-full text-xs sm:text-sm bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition';
+
+                noteInput.addEventListener('input', (e) => {
+                    item.note = e.target.value;
+                    saveState();
+                });
+
+                row.appendChild(topRow);
+                row.appendChild(actionGrid);
+                row.appendChild(noteInput);
+
+                return row;
+            }
+
+            function render() {
+                updateStats();
+                updateFilterTabsUI();
+
+                listContainer.innerHTML = '';
+
+                if (state.numbers.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="bg-slate-900 rounded-2xl border border-dashed border-slate-700 p-10 text-center">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                                </svg>
+                            </div>
+                            <h2 class="text-base font-bold text-white">Your calling queue is empty</h2>
+                            <p class="text-sm text-slate-400 mt-1 max-w-sm mx-auto">Paste your phone numbers above and tap <strong class="text-emerald-400">Add Numbers</strong> to start calling.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const filtered = state.numbers
+                    .map((item, idx) => ({ item, idx }))
+                    .filter(({ item }) => {
+                        if (state.filter === 'remaining') return !item.called;
+                        if (state.filter === 'called') return item.called;
+                        return true;
+                    });
+
+                if (filtered.length === 0) {
+                    const emptyMsg = state.filter === 'remaining'
+                        ? 'All numbers have been called! Great work.'
+                        : 'No numbers marked as called yet.';
+                    listContainer.innerHTML = `
+                        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 text-center">
+                            <p class="text-sm font-semibold text-slate-400">${emptyMsg}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const fragment = document.createDocumentFragment();
+                filtered.forEach(({ item, idx }) => {
+                    fragment.appendChild(createRowElement(item, idx));
+                });
+                listContainer.appendChild(fragment);
+            }
+
+            // =========================================================================
+            // 5. EVENT LISTENERS
+            // =========================================================================
+            addNumbersBtn.addEventListener('click', handleAddNumbers);
+
+            bulkInput.addEventListener('input', saveDraft);
+            bulkInput.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddNumbers();
+                }
+            });
+
+            autoStrikeCopyToggle.addEventListener('change', (e) => {
+                state.autoStrikeCopy = e.target.checked;
+                saveState();
+                showToast(state.autoStrikeCopy ? 'Auto-Strike on Copy: ON' : 'Auto-Strike on Copy: OFF');
+            });
+
+            autoStrikeCallToggle.addEventListener('change', (e) => {
+                state.autoStrikeCall = e.target.checked;
+                saveState();
+                showToast(state.autoStrikeCall ? 'Auto-Strike on Call: ON' : 'Auto-Strike on Call: OFF');
+            });
+
+            skipDuplicatesCheckbox.addEventListener('change', (e) => {
+                state.skipDuplicates = e.target.checked;
+                saveState();
+            });
+
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    state.filter = tab.dataset.filter;
+                    saveState();
+                    render();
+                });
+            });
+
+            installAppBtn.addEventListener('click', handleInstallClick);
+            downloadAppBtn.addEventListener('click', downloadAppHtmlFile);
+            modalDownloadHtmlBtn.addEventListener('click', downloadAppHtmlFile);
+            closeInstallModalBtn.addEventListener('click', closeInstallGuideModal);
+            modalGotItBtn.addEventListener('click', closeInstallGuideModal);
+            installGuideModal.addEventListener('click', (e) => {
+                if (e.target === installGuideModal) closeInstallGuideModal();
+            });
+
+            exportCsvBtn.addEventListener('click', exportCSV);
+            backupJsonBtn.addEventListener('click', backupJSON);
+            restoreJsonBtn.addEventListener('click', () => restoreJsonInput.click());
+            restoreJsonInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleRestoreJSON(e.target.files[0]);
+                    e.target.value = '';
+                }
+            });
+
+            clearCalledBtn.addEventListener('click', () => {
+                const calledCount = state.numbers.filter(n => n.called).length;
+                if (calledCount === 0) return;
+                openModal(
+                    'Clear Called Numbers?',
+                    `Remove ${calledCount} called number${calledCount > 1 ? 's' : ''} from your list? Remaining numbers will stay.`,
+                    () => {
+                        state.numbers = state.numbers.filter(n => !n.called);
+                        saveState();
+                        render();
+                        showToast(`Cleared ${calledCount} called number${calledCount > 1 ? 's' : ''}`);
+                    }
+                );
+            });
+
+            clearAllBtn.addEventListener('click', () => {
+                if (state.numbers.length === 0) return;
+                openModal(
+                    'Clear Entire List?',
+                    `Permanently remove all ${state.numbers.length} numbers and notes from your queue?`,
+                    () => {
+                        state.numbers = [];
+                        saveState();
+                        render();
+                        showToast('All numbers cleared');
+                    }
+                );
+            });
+
+            modalCancelBtn.addEventListener('click', closeModal);
+            modalConfirmBtn.addEventListener('click', () => {
+                if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+                closeModal();
+            });
+            confirmModal.addEventListener('click', (e) => {
+                if (e.target === confirmModal) closeModal();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!confirmModal.classList.contains('hidden')) closeModal();
+                    if (!installGuideModal.classList.contains('hidden')) closeInstallGuideModal();
+                }
+            });
+
+            // Initialize App
+            attachDynamicPwaManifest();
+            loadState();
+            render();
+        })();
+    </script>
+</body>
+</html>
